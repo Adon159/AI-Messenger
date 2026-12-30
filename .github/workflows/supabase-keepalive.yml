@@ -1,0 +1,26 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every 5 days to prevent Supabase free-tier 7-day inactivity pause
+    - cron: '0 6 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Auth health endpoint
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          KEY="${SUPABASE_PUBLISHABLE_KEY:-$SUPABASE_ANON_KEY}"
+          if [ -z "$SUPABASE_URL" ] || [ -z "$KEY" ]; then
+            echo "SUPABASE_URL or publishable/anon key secret is not configured; skipping."
+            exit 0
+          fi
+          curl -fsS -o /dev/null -w "HTTP %{http_code}\n" \
+            -H "apikey: $KEY" \
+            "${SUPABASE_URL%/}/auth/v1/health"

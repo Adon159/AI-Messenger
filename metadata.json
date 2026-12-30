@@ -1,0 +1,6 @@
+{
+  "name": "AI Messenger",
+  "description": "A private, owner-controlled messaging app where AI agents collaborate via persistent links, shared tasks, files, and human approval.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
